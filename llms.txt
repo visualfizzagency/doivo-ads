@@ -1,0 +1,7 @@
+# Doivo Ads
+
+> Advertise on Doivo, the free AI agent at https://doivoai.com/. One clearly labelled, dismissible sponsored banner slot. Prepaid clicks from $0.10, $5/day minimum, auto-pause at $0 balance. Advertisers never see user chats.
+
+## Pages
+- Portal: https://ads.doivoai.com/
+- Main product: https://doivoai.com/
