@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advertiser sign in — Doivo Ads</title><link rel="icon" href="assets/doivo-icon.svg"><link rel="stylesheet" href="assets/portal.css"></head><body>
+<nav><div class="wrap nav"><a href="index.html"><img src="assets/doivo-logo.svg" alt="Doivo"></a><span class="tag">ADS</span>
+<div class="links"><a href="index.html#pricing">Pricing</a><a class="btn ghost" href="index.html">← Back</a></div></div></nav>
+<div class="wrap"><div class="auth">
+<h2 id="title">Advertiser sign in</h2><p class="lead" style="margin-bottom:6px">Manage campaigns, balance and reports.</p>
+<form id="form">
+<div id="nameRow" style="display:none"><label>Company / product name</label><input id="company" placeholder="Your product"></div>
+<label>Email</label><input id="email" type="email" required placeholder="you@company.com">
+<label>Password</label><input id="pass" type="password" required placeholder="••••••••">
+<div style="height:16px"></div><button class="btn" style="width:100%;justify-content:center" id="submit">Sign in</button>
+<p class="hint" style="margin-top:12px;text-align:center" id="toggle"></p>
+<p class="hint" style="margin-top:8px;text-align:center">Demo preview: any email + password opens the demo dashboard.</p>
+</form></div></div>
+<script>
+let signup=location.hash==='#signup';
+function render(){document.getElementById('title').textContent=signup?'Create advertiser account':'Advertiser sign in';
+document.getElementById('nameRow').style.display=signup?'block':'none';
+document.getElementById('submit').textContent=signup?'Create account':'Sign in';
+document.getElementById('toggle').innerHTML=signup?'Already have an account? <a href="#" id="t" style="color:#6d28d9;font-weight:600">Sign in</a>':'New advertiser? <a href="#" id="t" style="color:#6d28d9;font-weight:600">Create account</a>';
+document.getElementById('t').onclick=e=>{e.preventDefault();signup=!signup;render()};}
+render();
+document.getElementById('form').onsubmit=e=>{e.preventDefault();
+localStorage.setItem('doivoAdsUser',JSON.stringify({email:document.getElementById('email').value,company:document.getElementById('company').value||'Demo advertiser'}));
+location.href='dashboard.html';};
+</script></body></html>

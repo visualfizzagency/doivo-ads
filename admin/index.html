@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doivo Admin — unified backend</title>
+<link rel="stylesheet" href="../assets/portal.css">
+<style>
+.kpis{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.dash{grid-template-columns:1fr}.side{position:static;display:flex;flex-wrap:wrap;gap:4px}}
+.field{margin-bottom:12px}.field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.banner{border:1px solid #f0e6d2;background:#fffdf6;border-radius:12px;padding:13px 16px;font-size:14px;margin-bottom:14px}
+.banner.ok{border-color:#bbf7d0;background:#f0fdf4}.muted{color:#8a919e;font-size:13px}
+#loginCard{max-width:420px;margin:60px auto}.hidden{display:none}
+</style></head><body>
+<nav><div class="wrap nav"><img src="../assets/doivo-logo.svg" alt="Doivo"><span class="tag">ADMIN</span>
+<div class="links"><a href="../index.html">Ads portal</a><a href="#" id="logout" class="hidden">Log out</a></div></div></nav>
+<div class="wrap">
+ <div id="loginCard" class="panel"><h3>Admin login</h3>
+  <p class="muted" style="margin-bottom:14px">One backend: users, chat, ads portal, payments.</p>
+  <div class="field"><label>Admin password</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <button class="btn" id="loginBtn" style="width:100%;justify-content:center">Log in</button>
+  <p class="muted" id="loginMsg" style="margin-top:10px"></p></div>
+ <div id="app" class="dash hidden">
+  <aside class="side"><a href="#overview" class="on">Overview</a><a href="#users">Users</a>
+   <a href="#ads">Advertisers &amp; campaigns</a><a href="#payments">Payments</a><a href="#settings">Settings</a></aside>
+  <main>
+   <div class="banner" id="payBanner">Checking payment setup…</div>
+   <section id="overview" style="border:0;padding:0"><div class="kpis">
+    <div class="kpi"><span>Users</span><b id="kUsers">—</b></div>
+    <div class="kpi"><span>Chat quality (avg/20)</span><b id="kChat">—</b></div>
+    <div class="kpi"><span>Revenue (top-ups)</span><b id="kRev">—</b></div>
+    <div class="kpi"><span>Advertiser balance</span><b id="kBal">—</b></div></div></section>
+   <div class="panel" id="users"><h3>Users</h3><div id="userTable" class="muted">—</div></div>
+   <div class="panel" id="ads"><h3>Advertisers &amp; campaigns</h3><div id="adsTable" class="muted">—</div>
+    <p class="muted" style="margin-top:10px">Ads stay dummy/off publicly until PayStation is configured. House ads (own brands) run meanwhile.</p></div>
+   <div class="panel" id="payments"><h3>Payments — PayStation</h3>
+    <p style="font-size:14px;color:#4b5563">Hosted checkout: cards (incl. international / dual-currency, subject to merchant approval), bKash, Nagad, Rocket, Upay, internet banking. Advertiser tops up in USD credit ($1 = $1), charged in BDT at the owner-set rate; balance credits only after server-side verification (callback + IPN). Refunds: deduct balance in ledger with a note, settle via PayStation merchant panel.</p>
+    <p class="muted" id="payState" style="margin-top:8px"></p></div>
+   <div class="panel" id="settings"><h3>Settings — PayStation credentials</h3>
+    <p class="muted" style="margin-bottom:14px">Paste merchant ID + password from your PayStation panel. Stored encrypted on the server only — never in code, never shown again in full. Saving activates checkout immediately.</p>
+    <div class="field"><label>Merchant ID</label><input id="psMid" placeholder="e.g. 104-xxxxxxxxxx" autocomplete="off"></div>
+    <div class="field"><label>Password</label><input id="psPw" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>API key (if PayStation gave one)</label><input id="psKey" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>Environment</label><select id="psEnv"><option value="live">Live</option><option value="sandbox">Sandbox (test)</option></select></div>
+    <button class="btn" id="savePs">Save &amp; activate</button>
+    <button class="btn ghost" id="testPs">Test connection</button>
+    <p class="muted" id="psMsg" style="margin-top:10px"></p></div>
+  </main></div></div>
+<script src="../assets/config.js"></script><script>
+const GW=(window.DOIVO_ADS&&DOIVO_ADS.gatewayUrl)||'';
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('doivoAdmin')||'';
+const demo=!GW;
+async function api(path,opts={}){const r=await fetch(GW+path,{...opts,headers:{'Content-Type':'application/json',
+ ...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;}
+function show(){ $('loginCard').classList.toggle('hidden',!!token||demo);
+ $('app').classList.toggle('hidden',!token&&!demo);$('logout').classList.toggle('hidden',!token); }
+async function load(){
+ if(demo){ $('payBanner').innerHTML='<b>Demo preview</b> — gateway not deployed yet. Payment setup pending; ads dummy/off publicly.';
+  $('kUsers').textContent='0';$('kChat').textContent='—';$('kRev').textContent='$0';$('kBal').textContent='$0';
+  $('userTable').textContent='No users yet (gateway deploy pending).';
+  $('adsTable').textContent='No advertisers yet. House ads only.';
+  $('payState').textContent='Status: setup pending — add credentials below after gateway deploy.';return;}
+ try{const o=await api('/admin/overview');
+  $('kUsers').textContent=o.users.total;$('kChat').textContent=o.chat.avgQuality??'—';
+  $('kRev').textContent='$'+o.money.revenueUsd;$('kBal').textContent='$'+o.money.outstandingBalanceUsd;
+  $('userTable').innerHTML=o.users.recent.length?'<table><tr><th>Email</th><th>Name</th><th>Verified</th></tr>'+
+   o.users.recent.map(u=>`<tr><td>${u.email}</td><td>${u.name||''}</td><td>${u.verified?'✓':'—'}</td></tr>`).join('')+'</table>':'No users yet.';
+  $('adsTable').innerHTML=(o.advertisers.length?'<table><tr><th>Advertiser</th><th>Balance</th></tr>'+
+   o.advertisers.map(a=>`<tr><td>${a.advertiser}</td><td class="mono">$${a.balanceUsd}</td></tr>`).join('')+'</table>':'No advertisers yet.')+
+   `<p class="muted" style="margin-top:8px">${o.campaigns.length} campaign(s) · ${o.pendingTopups.length} pending top-up(s) · ad spend $${o.money.adSpendUsd}</p>`;
+  const p=o.payments.paystationConfigured;
+  $('payBanner').className='banner'+(p?' ok':'');
+  $('payBanner').innerHTML=p?'<b>PayStation active</b> ('+o.payments.environment+'). Ads can go live.':
+   '<b>Payment setup pending</b> — add PayStation credentials in Settings. Ads stay dummy/off publicly until then.';
+  $('payState').textContent='Status: '+(p?'configured via '+o.payments.source:'setup pending')+' · '+o.payments.orders+' order(s)';
+ }catch(e){$('payBanner').textContent=e.message;}}
+$('loginBtn').onclick=async()=>{try{const j=await api('/admin/login',{method:'POST',
+ body:JSON.stringify({password:$('pw').value})});token=j.token;
+ sessionStorage.setItem('doivoAdmin',token);show();load();}
+ catch(e){$('loginMsg').textContent=e.message;}};
+$('logout').onclick=e=>{e.preventDefault();token='';sessionStorage.removeItem('doivoAdmin');show();};
+$('savePs').onclick=async()=>{if(demo){$('psMsg').textContent='Demo preview — deploy gateway first, then save here.';return;}
+ try{const j=await api('/admin/settings/payments',{method:'POST',body:JSON.stringify({
+  merchantId:$('psMid').value,password:$('psPw').value,apiKey:$('psKey').value,environment:$('psEnv').value})});
+  $('psPw').value='';$('psKey').value='';$('psMsg').textContent=j.note+' Merchant '+j.merchantId;load();}
+ catch(e){$('psMsg').textContent=e.message;}};
+$('testPs').onclick=async()=>{if(demo){$('psMsg').textContent='Demo preview — gateway not deployed.';return;}
+ try{const j=await api('/admin/settings/payments/test',{method:'POST',body:'{}'});
+  $('psMsg').textContent=j.note;}catch(e){$('psMsg').textContent=e.message;}};
+show();if(token||demo)load();
+</script></body></html>

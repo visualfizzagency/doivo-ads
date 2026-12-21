@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Doivo Ads</title><link rel="icon" href="assets/doivo-icon.svg"><link rel="stylesheet" href="assets/portal.css"></head><body>
+<nav><div class="wrap nav"><a href="index.html"><img src="assets/doivo-logo.svg" alt="Doivo"></a><span class="tag">ADS</span>
+<div class="links"><span id="who" style="font-size:14px;color:#5b6472;align-self:center"></span><a href="#" id="out">Sign out</a></div></div></nav>
+<div class="wrap dash">
+<aside class="side"><a class="on" href="#overview">Overview</a><a href="#campaigns">Campaigns</a><a href="#builder">Ad builder</a><a href="#billing">Billing &amp; top-up</a><a href="#ledger">Ledger</a></aside>
+<main>
+<div class="demo">Demo data shown until the gateway is connected — numbers below are sample data, clearly labelled, never presented as real results.</div>
+<div class="kpis" id="overview">
+<div class="kpi"><span>Impressions</span><b>48,210</b></div>
+<div class="kpi"><span>Clicks</span><b>1,446</b></div>
+<div class="kpi"><span>CTR</span><b>3.0%</b></div>
+<div class="kpi"><span>Spend</span><b>$144.60</b></div>
+<div class="kpi"><span>Balance</span><b style="color:#059669">$55.40</b></div></div>
+
+<div class="panel"><h3>Clicks — last 14 days</h3><svg id="chart" viewBox="0 0 640 160" style="width:100%"></svg></div>
+
+<div class="panel" id="campaigns"><h3>Campaigns</h3>
+<table><tr><th>Campaign</th><th>Placement</th><th>CPC</th><th>Daily budget</th><th>Status</th></tr>
+<tr><td><b>Launch campaign</b></td><td>Chat + sidebar</td><td class="mono">$0.10</td><td class="mono">$5</td><td><span class="pill live">LIVE</span></td></tr>
+<tr><td><b>Desktop test</b></td><td>Desktop status</td><td class="mono">$0.15</td><td class="mono">$5</td><td><span class="pill review">IN REVIEW</span></td></tr>
+<tr><td><b>Old creative</b></td><td>Chat</td><td class="mono">$0.10</td><td class="mono">$5</td><td><span class="pill paused">PAUSED</span></td></tr></table>
+<p class="hint" style="margin-top:10px">Review: human check within 1 day. Ads auto-pause at $0 balance.</p></div>
+
+<div class="panel" id="builder"><h3>Ad builder</h3><div class="grid2">
+<div><label>Product name</label><input id="bName" maxlength="30" value="Your product">
+<label>Headline <span class="hint" id="hCount"></span></label><input id="bHead" maxlength="60" value="Do the work in half the time">
+<label>Description <span class="hint" id="dCount"></span></label><textarea id="bDesc" maxlength="120" rows="2">Free to start, no card needed. Try it today.</textarea>
+<label>Destination URL</label><input id="bUrl" value="https://yourproduct.com">
+<label>Placement</label><select id="bPlace"><option>Chat slot — $0.10/click</option><option>Chat + sidebar — $0.15/click</option><option>All placements — custom</option></select>
+<label>Daily budget (USD, min $5)</label><input id="bBudget" type="number" min="5" value="5">
+<div style="height:14px"></div><button class="btn" id="submitAd">Submit for review</button> <span class="hint" id="submitMsg"></span></div>
+<div><label>Live preview</label>
+<div class="mock"><div class="adline"><span class="sponsored">SPONSORED</span><div><b id="pName"></b> — <span id="pHead"></span><br><span style="color:#5b6472" id="pDesc"></span><br><span style="color:#6d28d9;font-weight:600" id="pUrl"></span></div></div>
+<div class="composer">Ask Doivo anything…<span class="send">↑</span></div></div>
+<p class="hint" style="margin-top:10px" id="est"></p></div>
+</div></div>
+
+<div class="panel" id="billing"><h3>Billing &amp; top-up</h3>
+<p style="font-size:14px;color:#5b6472;margin-bottom:14px">Prepaid dollar credit: $1 = $1. Clicks deduct your CPC, impressions are free.</p>
+<div class="grid2">
+<div class="card"><h3>Crypto top-up</h3><p>USDT (TRC20/BEP20), BTC, ETH. Credit = USD value at confirmation. Wallet addresses publish at launch.</p><div style="height:12px"></div><button class="btn ghost" disabled style="opacity:.55">Setup pending</button></div>
+<div class="card"><h3>Manual invoice</h3><p>Request an invoice, pay, send proof — credit added after verification, usually within 1 day.</p><div style="height:12px"></div><a class="btn" href="mailto:hellomdayub@gmail.com?subject=Doivo%20Ads%20top-up">Request invoice</a></div>
+</div></div>
+
+<div class="panel" id="ledger"><h3>Ledger</h3>
+<table><tr><th>Date</th><th>Type</th><th>Detail</th><th>Amount</th><th>Balance</th></tr>
+<tr><td>—</td><td>Top-up</td><td>Manual invoice (demo)</td><td class="mono good">+$200.00</td><td class="mono">$200.00</td></tr>
+<tr><td>—</td><td>Clicks</td><td>1,446 clicks × $0.10 (demo)</td><td class="mono">−$144.60</td><td class="mono">$55.40</td></tr></table></div>
+</main></div>
+<script src="assets/config.js"></script>
+<script>
+const u=JSON.parse(localStorage.getItem('doivoAdsUser')||'{"company":"Demo advertiser"}');
+document.getElementById('who').textContent=u.company||u.email;
+document.getElementById('out').onclick=e=>{e.preventDefault();localStorage.removeItem('doivoAdsUser');location.href='login.html';};
+// chart
+const data=[62,71,58,84,96,110,88,102,119,97,124,131,108,142],max=Math.max(...data);
+document.getElementById('chart').innerHTML=data.map((v,i)=>{const h=v/max*130;return `<rect x="${i*45+8}" y="${145-h}" width="30" height="${h}" rx="5" fill="${i===data.length-1?'#6d28d9':'#ddd6fe'}"/><text x="${i*45+23}" y="158" font-size="9" fill="#9aa1ad" text-anchor="middle">${v}</text>`}).join('');
+// builder
+const $=id=>document.getElementById(id);
+function preview(){$('pName').textContent=$('bName').value;$('pHead').textContent=$('bHead').value;$('pDesc').textContent=$('bDesc').value;
+try{$('pUrl').textContent=new URL($('bUrl').value).hostname}catch(e){$('pUrl').textContent=$('bUrl').value}
+$('hCount').textContent=$('bHead').value.length+'/60';$('dCount').textContent=$('bDesc').value.length+'/120';
+const cpc=$('bPlace').selectedIndex===1?0.15:0.10,budget=Math.max(5,+$('bBudget').value||5);
+$('est').textContent=`Estimate: $${budget}/day at $${cpc.toFixed(2)}/click ≈ up to ${Math.floor(budget/cpc)} clicks/day.`;}
+['bName','bHead','bDesc','bUrl','bPlace','bBudget'].forEach(id=>$(id).addEventListener('input',preview));preview();
+$('submitAd').onclick=()=>{$('submitMsg').textContent='Saved locally (demo) — gateway submission connects at launch. Review within 1 day.';};
+</script></body></html>
