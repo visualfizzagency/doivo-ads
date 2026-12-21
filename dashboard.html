@@ -66,7 +66,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 const u=JSON.parse(localStorage.getItem('doivoAdsUser')||'{"company":"Demo advertiser"}');
 document.getElementById('who').textContent=u.company||u.email;
-document.getElementById('out').onclick=e=>{e.preventDefault();localStorage.removeItem('doivoAdsUser');location.href='login.html';};
+document.getElementById('out').onclick=e=>{e.preventDefault();localStorage.removeItem('doivoAdsUser');location.href='/login';};
 // chart
 const data=[62,71,58,84,96,110,88,102,119,97,124,131,108,142],max=Math.max(...data);
 document.getElementById('chart').innerHTML=data.map((v,i)=>{const h=v/max*130;return `<rect x="${i*45+8}" y="${145-h}" width="30" height="${h}" rx="5" fill="${i===data.length-1?'#6d28d9':'#ddd6fe'}"/><text x="${i*45+23}" y="158" font-size="9" fill="#9aa1ad" text-anchor="middle">${v}</text>`}).join('');
@@ -79,4 +79,4 @@ const cpc=$('bPlace').selectedIndex===1?0.15:0.10,budget=Math.max(5,+$('bBudget'
 $('est').textContent=`Estimate: $${budget}/day at $${cpc.toFixed(2)}/click ≈ up to ${Math.floor(budget/cpc)} clicks/day.`;}
 ['bName','bHead','bDesc','bUrl','bPlace','bBudget'].forEach(id=>$(id).addEventListener('input',preview));preview();
 $('submitAd').onclick=()=>{$('submitMsg').textContent='Saved locally (demo) — gateway submission connects at launch. Review within 1 day.';};
-</script></body></html>
+</script><script>(function(){var p=location.pathname;if(p.endsWith('/index.html'))p=p.slice(0,-10)||'/';else if(p.endsWith('.html'))p=p.slice(0,-5);if(p!==location.pathname)history.replaceState(null,'',p+location.search+location.hash);})();</script></body></html>

@@ -36,5 +36,5 @@ document.getElementById('t').onclick=e=>{e.preventDefault();signup=!signup;rende
 render();
 document.getElementById('form').onsubmit=e=>{e.preventDefault();
 localStorage.setItem('doivoAdsUser',JSON.stringify({email:document.getElementById('email').value,company:document.getElementById('company').value||'Demo advertiser'}));
-location.href='dashboard.html';};
-</script></body></html>
+location.href='/dashboard';};
+</script><script>(function(){var p=location.pathname;if(p.endsWith('/index.html'))p=p.slice(0,-10)||'/';else if(p.endsWith('.html'))p=p.slice(0,-5);if(p!==location.pathname)history.replaceState(null,'',p+location.search+location.hash);})();</script></body></html>

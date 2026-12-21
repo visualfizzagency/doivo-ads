@@ -100,4 +100,4 @@ $('testPs').onclick=async()=>{if(demo){$('psMsg').textContent='Demo preview — 
  try{const j=await api('/admin/settings/payments/test',{method:'POST',body:'{}'});
   $('psMsg').textContent=j.note;}catch(e){$('psMsg').textContent=e.message;}};
 show();if(token||demo)load();
-</script></body></html>
+</script><script>(function(){var p=location.pathname;if(p.endsWith('/index.html'))p=p.slice(0,-10)||'/';else if(p.endsWith('.html'))p=p.slice(0,-5);if(p!==location.pathname)history.replaceState(null,'',p+location.search+location.hash);})();</script></body></html>
